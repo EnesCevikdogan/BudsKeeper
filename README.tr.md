@@ -8,25 +8,29 @@
 
 # BudsKeeper
 
-**Kulaklığın Windows’ta eşleşmiş görünüyor ama Galaxy Connect onu desteklenmeyenler listesine mi koyuyor?** BudsKeeper, bu sorunun nedeni Otomatik Geçiş için gereken yerel işaretin kapanmasıysa yardımcı olur. Seçtiğin cihazları izler ve gerektiğinde bu işareti yeniden açar. Telefon ile bilgisayar arasındaki ses geçişini Samsung yönetir.
+**Windows 11’de Samsung Galaxy Buds Otomatik Geçiş (Auto Switch) çalışmıyor mu?** Kulaklığın Bluetooth üzerinden ses veriyor ama Galaxy Connect’te desteklenmeyenler listesinde görünüyorsa BudsKeeper yardımcı olabilir. Galaxy Connect’in seçtiğin kulaklığı tanımasını sağlayan yerel ayarı düzeltir. Telefonla bilgisayar arasındaki ses geçişini Samsung yönetir.
 
 **Windows 11 x64** · **Tek EXE** · [GPLv3](LICENSE) · **Yönetici yetkisi gerekmez** · **Telemetri yok**
 
 > [!IMPORTANT]
 > Bu bağımsız araç belirli bir sorun için geliştirildi. Uyumsuz donanıma Otomatik Geçiş desteği ekleyemez veya Samsung Cloud eşitlemesini onaramaz. Geçiş zaten sorunsuz çalışıyorsa ayarlarını değiştirmene gerek yok.
 
-## Kurulum
+## Samsung dışı bir bilgisayarda Galaxy Buds Otomatik Geçiş nasıl kullanılır?
 
 1. **Kulaklığını eşleştir.** Windows’ta bağlantıyı kur ve **Galaxy Connect → Otomatik Geçiş** sayfasını aç. Telefon ve bilgisayarda aynı Samsung hesabını kullandığını kontrol et.
 2. **[BudsKeeper.exe dosyasını indir](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.1/BudsKeeper.exe)** ve çalıştır. İlk açılışta yalnızca cihaz listesi görüntülenir. Arşiv çıkarmana gerek yok.
 3. **Cihazını seç ve Etkinleştir düğmesine bas.** Kurulum yolunu kontrol edip onayla. BudsKeeper, Windows hesabına kurulur ve Başlat menüsüne bir kısayol ekler. Oturum açtığında kurulu kopya çalışır. Diğer cihazlar için aynı işlemi tekrarlayabilirsin.
-4. **Otomatik Geçiş sayfasını yeniden aç.** Anahtar görünüyorsa aç. Bilgisayarda oynatmayı duraklatıp telefonda bir video başlat. Sonra telefonu duraklatıp bilgisayarda bir şey oynat. Test boyunca Bluetooth menüsünden elle bağlantı kurma.
+4. Galaxy Connect’te **Otomatik Geçiş** sayfasını yeniden aç. Anahtar görünüyorsa aç ve [geçişi iki yönde dene](#telefon-ve-bilgisayar-arasında-otomatik-geçiş-olmuyor).
 
 Kurulumdan sonra **Başlat → BudsKeeper** üzerinden programa ulaşabilirsin. İndirdiğin dosyayı silebilirsin. Kurulu kopya `%LOCALAPPDATA%\Programs\BudsKeeper\BudsKeeper.exe` konumunda kalır.
 
 Uygulama imzasızdır. GitHub [sürüm sayfasında](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.1) EXE dosyasının yanında SHA-256 değerini gösterir. İstersen programı [kaynak kodundan derleyebilirsin](#derleme-ve-test). Windows’un görüntüleme dili veya bölgesel dil ayarı Türkçeyse arayüz Türkçe, diğer durumlarda İngilizcedir.
 
-## Ekrandaki durumlar
+## Sorun giderme
+
+### Galaxy Connect kulaklığımı desteklenmeyenler listesinde gösteriyor
+
+Önce kulaklığı elle bağladığında ses gelip gelmediğini kontrol et. Ses geliyorsa **Başlat → BudsKeeper** üzerinden uygulamayı aç ve **Yenile** düğmesine bas. Cihazın yanında gördüğün mesaja göre aşağıdaki adımları dene.
 
 | BudsKeeper’da gördüğün mesaj | Ne yapabilirsin? |
 | --- | --- |
@@ -36,7 +40,14 @@ Uygulama imzasızdır. GitHub [sürüm sayfasında](https://github.com/EnesCevik
 | **İzleniyor** ve **Yerel işaret açık** | Yerel ayar hazır. İki yönde de medya oynatarak geçişi dene. |
 | **Erişilemiyor veya eşleşme kaldırılmış** | Eski seçimi devre dışı bırak. Yeniden eşleştirdikten sonra yeni kaydı seçip etkinleştir. |
 
-**Denenen cihazlar** · Windows 11 ve Galaxy Connect 4.6.1327.0 kullanan bir bilgisayarda Galaxy Buds4 Pro ile Galaxy S24+ arasında iki yönlü geçiş gözlendi. Birden fazla cihaz ve farklı model kodları örnek kayıtlarla test edildi. Diğer donanımlardaki sonuçlar henüz doğrulanmadı.
+### Telefon ve bilgisayar arasında otomatik geçiş olmuyor
+
+- **Bilgisayardan telefona** · Windows’ta oynatmayı duraklat, ardından telefonda bir video başlat.
+- **Telefondan bilgisayara** · Videoyu duraklat, ardından Windows’ta ses oynat.
+
+Test sırasında Bluetooth menüsünden elle bağlantı kurma. Geçiş tek yönde çalışıyorsa önce hangi cihazın ses verdiğini ve kulaklığın desteklenenler listesinde kalıp kalmadığını not et. **Yerel işaret açık** mesajı yalnızca Windows’taki ayarı doğrular.
+
+**Denenen cihazlar** · Windows 11 ve Galaxy Connect 4.6.1327.0 yüklü, Samsung dışı bir dizüstü bilgisayarda Galaxy Buds4 Pro ile Galaxy S24+ arasında iki yönlü geçiş gözlendi. Birden fazla cihaz ve farklı model kodları örnek kayıtlarla test edildi. Diğer donanımlardaki sonuçlar henüz doğrulanmadı.
 
 ## Nasıl çalışır?
 

@@ -8,25 +8,29 @@
 
 # BudsKeeper
 
-**Paired in Windows, but listed as unsupported in Galaxy Connect?** BudsKeeper helps when Galaxy Connect loses the local flag that lets your earbuds participate in Auto Switch. It watches the devices you choose and restores that flag when needed. Samsung still handles the switch between your phone and PC.
+**Samsung Galaxy Buds Auto Switch not working on Windows 11?** If your earbuds play audio over Bluetooth but Galaxy Connect lists them as unsupported, BudsKeeper may help. It restores the local setting Galaxy Connect uses to recognize your selected Buds. Samsung handles the audio switch between your phone and PC.
 
 **Windows 11 x64** · **Single EXE** · [GPLv3](LICENSE) · **No admin rights** · **No telemetry**
 
 > [!IMPORTANT]
 > This is an unofficial workaround for one specific symptom. It cannot add Auto Switch to incompatible hardware or repair Samsung Cloud sync. If switching already works reliably, leave your settings as they are.
 
-## Get started
+## How to use Galaxy Buds Auto Switch on a non-Samsung PC
 
 1. **Pair your Buds.** Connect them to Windows and open **Galaxy Connect → Auto Switch**. Check that your phone and PC use the same Samsung account.
 2. **[Download BudsKeeper.exe](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.1/BudsKeeper.exe)** and run the downloaded file. Opening it only displays the device list. There is nothing to extract.
 3. **Choose a device and click Enable.** Review the destination and confirm. BudsKeeper installs for your Windows account, creates a Start menu shortcut and runs the installed copy at sign-in. Enable other devices one at a time.
-4. **Reopen Auto Switch.** If the toggle appears, turn it on. Pause playback on the PC and start a video on the phone. Then pause the phone and play something on the PC. Leave the Bluetooth menus alone during the test.
+4. **Reopen Auto Switch** in Galaxy Connect. If the toggle appears, turn it on and [test both directions](#my-galaxy-buds-wont-switch-automatically-between-phone-and-pc).
 
 After successful setup, use **Start → BudsKeeper**. The download can be deleted. The installed copy stays at `%LOCALAPPDATA%\Programs\BudsKeeper\BudsKeeper.exe`.
 
 The app is unsigned. GitHub displays the SHA-256 digest beside the EXE on the [release page](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.1). You can also [build it yourself](#build-and-test). The interface uses Turkish for Turkish Windows language or regional settings and English otherwise.
 
-## What to expect
+## Troubleshooting
+
+### Galaxy Connect shows my Buds as unsupported
+
+Check whether your Buds can play audio when you connect them manually. If they can, open **Start → BudsKeeper** and click **Refresh**. The device status tells you what to check next.
 
 | In BudsKeeper | What to do |
 | --- | --- |
@@ -36,7 +40,14 @@ The app is unsigned. GitHub displays the SHA-256 digest beside the EXE on the [r
 | **Watching** and **Local flag on** | The local setting is ready. Test actual playback in both directions. |
 | **Unavailable or unpaired** | Disable the old entry. After pairing again, select the new entry and enable it. |
 
-**Compatibility so far** · Two-way playback switching was observed with Galaxy Buds4 Pro and a Galaxy S24+ on a Windows 11 PC using Galaxy Connect 4.6.1327.0. Multiple devices and other model codes were tested with simulated registry records. Real-world results on other hardware are still unverified.
+### My Galaxy Buds won’t switch automatically between phone and PC
+
+- **PC → phone** · Pause playback on Windows, then start a video on your phone.
+- **Phone → PC** · Pause the video, then play audio on Windows.
+
+Let Galaxy Connect handle both connections during the test. If only one direction works, note which device was playing first and whether the Buds stayed in the supported list. A **Local flag on** status confirms the Windows setting only.
+
+**Compatibility so far** · Two-way playback switching was observed with Galaxy Buds4 Pro and a Galaxy S24+ on a non-Samsung Windows 11 laptop using Galaxy Connect 4.6.1327.0. Multiple devices and other model codes were tested with simulated registry records. Real-world results on other hardware are still unverified.
 
 ## How it works
 
