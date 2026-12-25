@@ -1,9 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 EnesCevikdogan
 // BudsKeeper. All registry paths refer to the current user.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #define UNICODE
 #define _UNICODE
 #include <windows.h>
+#include <shlobj.h>
+#include <winver.h>
+#pragma comment(lib, "ole32.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "version.lib")
+#pragma comment(lib, "uuid.lib")
+// The idle watcher does not need installer and shortcut libraries.
+#pragma comment(lib, "delayimp.lib")
 #include <commctrl.h>
 #include <ktmw32.h>
 #include <map>
@@ -37,7 +47,7 @@ const wstring instance = L"Local\\BudsKeeper.v1";
 #endif
 const wstring devices = root + L"\\BudsDeviceInfo", options = root + L"\\AutoSwitchData";
 const wstring quitEvent = instance + L".Stop";
-wstring exe;
+wstring exe, installed;
 const bool tr = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_TURKISH ||
                 PRIMARYLANGID(GetUserDefaultLangID()) == LANG_TURKISH;
 const wchar_t *t(const wchar_t *en, const wchar_t *tur) { return tr ? tur : en; }
@@ -294,7 +304,7 @@ enum class Action { Enable, Watch, Restore, Forget };
 bool eligible(Pref p, Action a) { return p == Pref::On || (a == Action::Enable && p == Pref::Missing); }
 
 const wstring runName = L"BudsKeeper";
-wstring command() { return L"\"" + exe + L"\" /watch"; }
+wstring command() { return L"\"" + installed + L"\" /watch"; }
 bool ourCommand(const wstring &s) {
     const wstring suffix = L"\" /watch";
     return s.size() > suffix.size() + 1 && s.front() == '"' &&
@@ -374,22 +384,23 @@ void launch() {
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
     auto cmd = command();
-    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi))
+    // Release the caller's download/extraction directory when the manager exits.
+    const auto cwd = installed.substr(0, installed.find_last_of(L'\\'));
+    if (!CreateProcessW(installed.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                        cwd.c_str(), &si, &pi))
         throw Error{(long)GetLastError()};
     Handle child(pi.hProcess), thread(pi.hThread);
     if (WaitForSingleObject(child.h, 250) == WAIT_OBJECT_0 && !running())
         throw Error{ERROR_PROCESS_ABORTED};
 }
-void enable(const wstring &id, const wstring &code) {
-    change(id, code, Action::Enable);
-    launch();
-}
+#include "Install.h"
 void removeOne(const wstring &id, const wstring &code, bool restore) {
     const bool last = names(config).size() == 1;
     change(id, code, restore ? Action::Restore : Action::Forget, last);
     if (last) {
         for (int i = 0; i < 50 && running(); ++i)
             Sleep(20);
+        shortcut(Locations{}, true);
         Key key;
         if (key.open(config) == 0) {
             DWORD count = 0, sub = 0;
@@ -577,6 +588,39 @@ HRESULT CALLBACK testDialog(HWND window, UINT msg, WPARAM, LPARAM, LONG_PTR) {
     return S_OK;
 }
 #endif
+INT_PTR CALLBACK licenseDialog(HWND dialog, UINT message, WPARAM param, LPARAM test) {
+    if (message == WM_INITDIALOG) {
+        auto resource = FindResourceW(nullptr, MAKEINTRESOURCEW(102), RT_RCDATA);
+        auto data = LoadResource(nullptr, resource);
+        auto bytes = static_cast<const char *>(LockResource(data));
+        auto count = SizeofResource(nullptr, resource);
+        if (!bytes || !count) {
+            EndDialog(dialog, -2);
+            return TRUE;
+        }
+        wstring body;
+        for (DWORD i = 0; i < count; ++i) {
+            if (bytes[i] == '\n' && (i == 0 || bytes[i - 1] != '\r'))
+                body += L'\r';
+            body += wchar_t(bytes[i]);
+        }
+        SendDlgItemMessageW(dialog, 104, EM_SETLIMITTEXT, 100000, 0);
+        SetDlgItemTextW(dialog, 104, body.c_str());
+        if (test)
+            EndDialog(dialog, GetWindowTextLengthW(GetDlgItem(dialog, 104)) >= 35000 ? IDOK : -2);
+        return TRUE;
+    }
+    if (message == WM_COMMAND && (LOWORD(param) == IDOK || LOWORD(param) == IDCANCEL)) {
+        EndDialog(dialog, IDOK);
+        return TRUE;
+    }
+    return FALSE;
+}
+void showLicense(bool test = false) {
+    if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(103), nullptr, licenseDialog,
+                        test) != IDOK)
+        throw Error{ERROR_RESOURCE_DATA_NOT_FOUND};
+}
 int manage() {
     auto lockName = instance + L".Manager";
     Handle lock(CreateMutexW(nullptr, FALSE, lockName.c_str()));
@@ -594,12 +638,13 @@ int manage() {
         if (selected)
             buttons.push_back({11, t(L"Disable", L"Devre dışı bırak")});
         buttons.push_back({12, t(L"Refresh", L"Yenile")});
+        buttons.push_back({15, t(L"License", L"Lisans")});
         buttons.push_back({IDCLOSE, t(L"Close", L"Kapat")});
         TASKDIALOGCONFIG ui{};
         ui.cbSize = sizeof(ui);
         ui.hInstance = GetModuleHandleW(nullptr);
         ui.pszMainIcon = MAKEINTRESOURCEW(101);
-        ui.pszWindowTitle = L"BudsKeeper";
+        ui.pszWindowTitle = L"BudsKeeper 0.1.1";
 #ifdef FIXTURE
         if (dialogTest)
             ui.pfCallback = testDialog;
@@ -636,6 +681,7 @@ int manage() {
             throw Error{hr};
         if (action == IDCANCEL || action == IDCLOSE)
             return 0;
+        if (action == 15) { showLicense(); continue; }
         if (action == 12 || radio < 100 || size_t(radio - 100) >= rows.size())
             continue;
         auto &r = rows[radio - 100];
@@ -646,20 +692,26 @@ int manage() {
                           L"Önce eşleşmeyi kontrol edin ve Galaxy Connect’te Auto Switch’i açın."));
                     continue;
                 }
-                auto msg = wstring(t(L"Allow BudsKeeper to set this device’s local IsCloudData flag to "
-                                     L"true and start at sign-in from this file? Keep the executable in "
-                                     L"a permanent folder. Samsung Cloud sync is unchanged.\n\n",
-                                     L"Bu cihazın yerel IsCloudData değeri açık tutulsun ve BudsKeeper "
-                                     L"oturum açıldığında bu dosyadan başlatılsın mı? Programı kalıcı "
-                                     L"bir klasörde tutun. Samsung Cloud eşitlemesi değişmez.\n\n"));
+                const Locations dest;
+                auto msg = wstring(t(
+                    L"Install or update BudsKeeper for your account?\n\n"
+                    L"This adds a Start menu shortcut, starts the installed copy at sign-in and keeps "
+                    L"the selected device’s local IsCloudData flag on. Samsung Cloud sync is unchanged.\n\n",
+                    L"BudsKeeper bu Windows hesabı için kurulsun veya güncellensin mi?\n\n"
+                    L"Başlat menüsüne kısayol eklenir. Oturum açtığında kurulu kopya çalışır ve seçilen "
+                    L"cihazın yerel IsCloudData değerini açık tutar. Samsung Cloud eşitlemesi değişmez.\n\n"));
                 if (r.pref == Pref::Missing)
                     msg += t(L"No Auto Switch preference yet. This allows a one-time first attempt. "
                              L"Open Galaxy Connect afterwards.\n\n",
                              L"Auto Switch ayarı henüz yok. Bu durumda yalnızca tek seferlik ilk "
                              L"denemeye izin verilir. Sonra Galaxy Connect’i açın.\n\n");
-                msg += exe;
-                if (box(msg.c_str(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES)
+                msg += dest.target;
+                if (box(msg.c_str(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
                     enable(r.id, r.code);
+                    if (_wcsicmp(exe.c_str(), dest.target.c_str()))
+                        box(t(L"BudsKeeper is ready. Open it from Start next time. You can delete the downloaded copy.",
+                              L"BudsKeeper hazır. Artık Başlat menüsünden açabilirsin. İndirdiğin kopyayı silebilirsin."));
+                }
             } else if (action == 11) {
                 if (!r.chosen) {
                     box(t(L"Choose a watched device.", L"İzlenen bir cihaz seçin."));
@@ -687,6 +739,7 @@ int manage() {
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR args, int) {
     using namespace budskeeper;
     bool interactive = !*args;
+    SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     try {
         wchar_t path[32768];
@@ -708,6 +761,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR args, int) {
         if (!_wcsicmp(args, L"/check"))
             return scan().empty() ? 2 : 0;
 #ifdef FIXTURE
+        if (!_wcsicmp(args, L"/license-test")) { showLicense(true); return 0; }
         if (!_wcsicmp(args, L"/dialog")) {
             dialogTest = true;
             return manage();

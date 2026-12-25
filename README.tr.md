@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[English](README.md) · **Türkçe**　 |　 [v0.1.0 indir](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.0/BudsKeeper-0.1.0-win-x64.zip) · [Sürüm notları](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.0) · [Sorun bildir](https://github.com/EnesCevikdogan/BudsKeeper/issues)
+[English](README.md) · **Türkçe**　 |　 [v0.1.1 indir](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.1/BudsKeeper.exe) · [Sürüm notları](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.1) · [Sorun bildir](https://github.com/EnesCevikdogan/BudsKeeper/issues)
 
 </div>
 
@@ -10,7 +10,7 @@
 
 **Kulaklığın Windows’ta eşleşmiş görünüyor ama Galaxy Connect onu desteklenmeyenler listesine mi koyuyor?** BudsKeeper, bu sorunun nedeni Otomatik Geçiş için gereken yerel işaretin kapanmasıysa yardımcı olur. Seçtiğin cihazları izler ve gerektiğinde bu işareti yeniden açar. Telefon ile bilgisayar arasındaki ses geçişini Samsung yönetir.
 
-**Windows 11 x64** · **211 KB** · **Yönetici yetkisi gerekmez** · **Telemetri yok**
+**Windows 11 x64** · **Tek EXE** · [GPLv3](LICENSE) · **Yönetici yetkisi gerekmez** · **Telemetri yok**
 
 > [!IMPORTANT]
 > Bu bağımsız araç belirli bir sorun için geliştirildi. Uyumsuz donanıma Otomatik Geçiş desteği ekleyemez veya Samsung Cloud eşitlemesini onaramaz. Geçiş zaten sorunsuz çalışıyorsa ayarlarını değiştirmene gerek yok.
@@ -18,11 +18,13 @@
 ## Kurulum
 
 1. **Kulaklığını eşleştir.** Windows’ta bağlantıyı kur ve **Galaxy Connect → Otomatik Geçiş** sayfasını aç. Telefon ve bilgisayarda aynı Samsung hesabını kullandığını kontrol et.
-2. **[Windows ZIP paketini indir](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.0/BudsKeeper-0.1.0-win-x64.zip)** ve içeriğini çıkar. `BudsKeeper.exe` dosyasını `%LOCALAPPDATA%\Programs\BudsKeeper` gibi kalıcı bir klasöre koy. Windows, oturum açtığında programı buradan başlatır.
-3. **Kulaklığını seç.** Programı aç, cihazı seç ve **Etkinleştir** düğmesine bas. Onay penceresindeki açıklamayı oku. Başka bir cihaz için aynı işlemi tekrarlayabilirsin. Pencereyi kapatınca izleyici çalışmaya devam eder.
+2. **[BudsKeeper.exe dosyasını indir](https://github.com/EnesCevikdogan/BudsKeeper/releases/download/v0.1.1/BudsKeeper.exe)** ve çalıştır. İlk açılışta yalnızca cihaz listesi görüntülenir. Arşiv çıkarmana gerek yok.
+3. **Cihazını seç ve Etkinleştir düğmesine bas.** Kurulum yolunu kontrol edip onayla. BudsKeeper, Windows hesabına kurulur ve Başlat menüsüne bir kısayol ekler. Oturum açtığında kurulu kopya çalışır. Diğer cihazlar için aynı işlemi tekrarlayabilirsin.
 4. **Otomatik Geçiş sayfasını yeniden aç.** Anahtar görünüyorsa aç. Bilgisayarda oynatmayı duraklatıp telefonda bir video başlat. Sonra telefonu duraklatıp bilgisayarda bir şey oynat. Test boyunca Bluetooth menüsünden elle bağlantı kurma.
 
-Program imzasızdır. [Sürüm sayfasındaki](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.0) SHA-256 değerlerini kontrol edebilir veya [kaynak kodundan derleyebilirsin](#derleme-ve-test). Windows’un görüntüleme dili veya bölgesel dil ayarı Türkçeyse arayüz Türkçe, diğer durumlarda İngilizcedir.
+Kurulumdan sonra **Başlat → BudsKeeper** üzerinden programa ulaşabilirsin. İndirdiğin dosyayı silebilirsin. Kurulu kopya `%LOCALAPPDATA%\Programs\BudsKeeper\BudsKeeper.exe` konumunda kalır.
+
+Uygulama imzasızdır. GitHub [sürüm sayfasında](https://github.com/EnesCevikdogan/BudsKeeper/releases/tag/v0.1.1) EXE dosyasının yanında SHA-256 değerini gösterir. İstersen programı [kaynak kodundan derleyebilirsin](#derleme-ve-test). Windows’un görüntüleme dili veya bölgesel dil ayarı Türkçeyse arayüz Türkçe, diğer durumlarda İngilizcedir.
 
 ## Ekrandaki durumlar
 
@@ -49,14 +51,18 @@ BudsKeeper, Windows’un kayıt defteri değişiklik bildirimlerini bekler. Ses 
 
 İzleyici yazmadan önce modeli ve eşleşmeyi yeniden kontrol eder. Değişiklikleri Windows kayıt defteri işlemleriyle uygular. Bir dakikada cihaz başına en fazla beş arka plan düzeltmesi yapar. Her Windows profilinin seçimleri ayrıdır. İkinci bilgisayara kayıt taşımadan o bilgisayarda cihaz seçimi yap.
 
-## Durdurma, kaldırma ve güncelleme
+## v0.1.0 sürümünden güncelleme
+
+Eski yönetim penceresini kapat, yeni EXE’yi indir ve aç. Eşleştirilmiş bir cihaz seçip **Etkinleştir** düğmesine bas ve güncellemeyi onayla. Cihaz seçimlerin korunur. Eski başlangıç kaydı geçici bir klasörü gösterse bile yeni kayıt kalıcı kopyayı kullanır. Yeni sürüm çalışınca kurulum klasörü dışındaki eski taşınabilir kopyayı silebilirsin.
+
+## Durdurma ve kaldırma
 
 `BudsKeeper.exe` dosyasını aç, izlenen cihazı seç ve **Devre dışı bırak** düğmesine bas. Yardımcı işareti değiştirmişse iki seçenek sunar.
 
 - **Hayır** mevcut değeri korur. Samsung Cloud sonradan eşitlenmiş olabilirse bunu seç.
 - **Evet** yalnızca bu cihazın yerel işaretini `false` değerine döndürür. Kulaklık tekrar desteklenmeyenler listesine girebilir.
 
-Son seçimi kaldırınca izleyici kapanır ve başlangıç girdisi silinir. Dosyayı silmeden, değiştirmeden veya taşımadan önce pencereyi kapat. İzleyiciyi geçici olarak durdurmak için `BudsKeeper.exe /stop` komutunu kullanabilirsin. Sonraki oturum açılışında veya **Etkinleştir** düğmesine tekrar bastığında çalışmaya devam edebilir.
+Son cihazı devre dışı bıraktığında izleyici kapanır, başlangıç girdisi ve Başlat menüsü kısayolu kaldırılır. Programı tamamen kaldırmak için pencereyi kapatıp `%LOCALAPPDATA%\Programs\BudsKeeper\BudsKeeper.exe` dosyasını sil. Geçici olarak durdurmak için kurulum klasöründe `BudsKeeper.exe /stop` komutunu kullanabilirsin. Sonraki oturumda veya tekrar etkinleştirdiğinde izleyici çalışmaya devam eder.
 
 ## Derleme ve test
 
@@ -73,10 +79,14 @@ build.cmd test
 .\tests\Integration.ps1
 ```
 
-Testler `HKCU\Software\BudsKeeper_Test_A65BF3` altında ayrı kayıtlar ve bir deneme başlangıç girdisi kullanır. Cihaz keşfi, bozuk veri, çoklu cihaz, başlangıç, tercihler ve kaldırma sınanır. Fiziksel Bluetooth geçişi ayrıca denenmelidir.
+Testler `HKCU\Software\BudsKeeper_Test_A65BF3` altında ayrı kayıtlar ve bir deneme başlangıç girdisi kullanır. Geçici klasörden kurulum, kısayol oluşturma, indirilen dosyanın silinmesi, çevrimdışı lisans penceresi, cihaz keşfi, bozuk veri, çoklu cihaz, başlangıç, tercihler ve kaldırma sınanır. Fiziksel Bluetooth geçişi ayrıca denenmelidir.
 
 ## Uyumluluğu geliştirmeye yardımcı ol
 
 [Sorun bildirirken](https://github.com/EnesCevikdogan/BudsKeeper/issues/new) kulaklık modelini, Windows derlemesini, Galaxy Connect sürümünü ve geçişin hangi yönde başarısız olduğunu yaz. Cihaz adlarını, Bluetooth adreslerini ve hesap bilgilerini gizle. Kayıt defteri dökümlerini paylaşma.
+
+## Lisans
+
+Telif hakkı © 2026 EnesCevikdogan. BudsKeeper, [GNU Genel Kamu Lisansı’nın yalnızca 3. sürümü](LICENSE) (`GPL-3.0-only`) kapsamında, garanti verilmeksizin dağıtılır. Tam metin için uygulamadaki **Lisans** düğmesine basabilirsin. [v0.1.1 kaynak kodu](https://github.com/EnesCevikdogan/BudsKeeper/tree/v0.1.1).
 
 <sub>BudsKeeper bağımsız bir projedir. Samsung ile bağlantısı veya Samsung’un resmî onayı yoktur.</sub>

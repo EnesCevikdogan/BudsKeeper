@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 # Build the isolated /DFIXTURE target first. No real Samsung or startup keys are used.
 param([string]$Binary = "$PSScriptRoot\..\build\Fixture.exe")
 $ErrorActionPreference = 'Stop'
@@ -30,7 +31,20 @@ $onA = $a.Replace(': false',': true')
 $onB = $b.Replace(': false',': true')
 $yes = '{"OnOff":true}'
 $no = '{"OnOff":false}'
+$oldRoot = $env:BK_TEST_ROOT
+$tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+$folderName = 'BudsKeeper_Test_A65BF3_' + [guid]::NewGuid().ToString('N')
+$root = Join-Path $tempRoot $folderName
+$installed = Join-Path $root 'Programs\BudsKeeper\BudsKeeper.exe'
+$shortcut = Join-Path $root 'BudsKeeper.lnk'
+$source = $exe
+$exe = Join-Path $root 'BudsKeeper (download).exe'
+New-Item -ItemType Directory -Path $root | Out-Null
+$env:BK_TEST_ROOT = $root
 try {
+    Copy-Item -LiteralPath $source -Destination $exe
+    Invoke-Fixture '/license-test'
+    Write-Output 'PASS offline license dialog'
     New-Item -Path $devices -Force | Out-Null
     Invoke-Fixture '/check' 2
     Invoke-Fixture '/dialog'
@@ -41,7 +55,26 @@ try {
     Set-Sample $devices '78' $a.Replace('"n":','"IsCloudData":')
     Invoke-Fixture '/enable 77' 20
     Invoke-Fixture '/enable 78' 20
+    Invoke-Fixture '/dialog'
+    if ((Test-Path $login) -or (Test-Path $settings) -or (Test-Path $installed) -or (Test-Path $shortcut)) {throw 'Setup without consent'}
+    Confirm-Sample 'opening and closing has no side effects' '451' $a
+    New-Item -ItemType Directory -Path (Split-Path $installed) -Force | Out-Null
+    Set-Content -LiteralPath $installed -Value 'other'
+    Invoke-Fixture '/enable 451' 80
+    if ((Get-Content -LiteralPath $installed) -ne 'other') {throw 'Overwrote unrelated file'}
+    Remove-Item -LiteralPath $installed
+    Set-Content -LiteralPath $shortcut -Value 'other'
+    $blocked = [Diagnostics.Process]::Start($exe,'/enable 451')
+    if (!$blocked.WaitForExit(4000) -or !$blocked.ExitCode -or (Test-Path $installed) -or (Test-Path $login)) {throw 'Shortcut conflict rollback'}
+    Remove-Item -LiteralPath $shortcut
+    Confirm-Sample 'unrelated files protected' '451' $a
     Invoke-Fixture '/enable 451'
+    if ((Get-FileHash $installed).Hash -ne (Get-FileHash $source).Hash) { throw 'Installed copy' }
+    $shell = New-Object -ComObject WScript.Shell
+    if ($shell.CreateShortcut($shortcut).TargetPath -ne $installed) {throw 'Shortcut target'}
+    Remove-Item -LiteralPath $exe
+    $exe = $installed
+    Write-Output 'PASS installed EXE and shortcut survive deletion of download'
     Confirm-Sample 'first enrollment without preference' '451' $onA
     if ((Get-Item $login).GetValue('BudsKeeper') -cne ('"'+$exe+'" /watch')) {throw 'Login command'}
     Invoke-Fixture '/watch' 13
@@ -90,13 +123,26 @@ try {
     Confirm-Sample 'device key recreated' '-742' $onB
     Invoke-Fixture '/restore -742'
     Confirm-Sample 'reset only owned flag' '-742' $b
-    if (!$worker.WaitForExit(3500) -or (Test-Path $settings) -or (Get-Item $login).GetValue('BudsKeeper')) { throw 'Cleanup failed' }
+    if (!$worker.WaitForExit(3500) -or (Test-Path $settings) -or (Test-Path $shortcut) -or (Get-Item $login).GetValue('BudsKeeper')) { throw 'Cleanup failed' }
     Write-Output 'PASS last removal stops watcher and removes startup'
 } finally {
+    $exe = $source
     Invoke-Fixture '/stop'
+    Start-Sleep -Milliseconds 500
     foreach ($path in @($devices,$options,$settings,$login,$base,$top)) {
         if ((Test-Path -LiteralPath $path) -and !(Get-ChildItem -LiteralPath $path)) {
             Remove-Item -LiteralPath $path
+        }
+    }
+    $env:BK_TEST_ROOT = $oldRoot
+    if ((Resolve-Path -LiteralPath $root).Path -ne (Join-Path $tempRoot $folderName) -or
+        ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        (Get-ChildItem -LiteralPath $root -Recurse -Force -Attributes ReparsePoint)) { throw 'Unexpected fixture path' }
+    $download = Join-Path $root 'BudsKeeper (download).exe'
+    foreach ($path in @($download,$installed,$shortcut,(Split-Path $installed),(Join-Path $root 'Programs'),$root)) {
+        if (Test-Path -LiteralPath $path) {
+            if ((Get-Item -LiteralPath $path).PSIsContainer) { [IO.Directory]::Delete($path,$false) }
+            else { Remove-Item -LiteralPath $path }
         }
     }
 }
